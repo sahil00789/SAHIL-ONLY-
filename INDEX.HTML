@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sahil X Prediction</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #000;
+    color: #e0e0ff;
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  #canvas-bg {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .page-wrap {
+    position: relative;
+    z-index: 1;
+    max-width: 700px;
+    margin: 0 auto;
+    padding: 0 20px 120px;
+  }
+
+  /* HEADER */
+  .header-bar {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 18px 0 10px;
+  }
+  .logo-badge {
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: #7b6ff0;
+    border: 1px solid #7b6ff044;
+    padding: 5px 14px;
+    border-radius: 20px;
+    background: #7b6ff011;
+  }
+
+  /* LIVE TICKER */
+  .live-ticker {
+    text-align: center;
+    margin: 10px 0 18px;
+    font-size: 12.5px;
+    color: #a0a0c0;
+    min-height: 20px;
+    transition: opacity 0.4s;
+  }
+  .live-dot {
+    display: inline-block;
+    width: 7px; height: 7px;
+    background: #ff4466;
+    border-radius: 50%;
+    margin-right: 6px;
+    animation: pulse-dot 1s infinite;
+  }
+  @keyframes pulse-dot {
+    0%,100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  /* HERO */
+  .hero {
+    text-align: center;
+    padding: 10px 0 8px;
+  }
+  .headline {
+    font-size: clamp(22px, 5vw, 32px);
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    background: linear-gradient(90deg, #a78bfa, #60a5fa, #a78bfa);
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: shimmer 3s linear infinite;
+    margin-bottom: 10px;
+  }
+  @keyframes shimmer {
+    0% { background-position: 0% center; }
+    100% { background-position: 200% center; }
+  }
+  .subheadline {
+    font-size: clamp(13px, 3vw, 16px);
+    color: #c0c0e0;
+    margin-bottom: 18px;
+    line-height: 1.5;
+  }
+
+  /* SOCIAL PROOF */
+  .proof-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    align-items: center;
+    margin-bottom: 20px;
+  }
+  .proof-item {
+    font-size: 12.5px;
+    color: #9fefa0;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .proof-item::before {
+    content: "✔";
+    font-size: 11px;
+    color: #4ade80;
+  }
+
+  /* CTA BUTTON ZONE */
+  .cta-zone {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin: 26px 0 22px;
+    position: relative;
+  }
+
+  .orbit-ring {
+    position: absolute;
+    width: 340px; height: 80px;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .cta-btn {
+    position: relative;
+    z-index: 2;
+    display: inline-block;
+    text-decoration: none;
+    background: linear-gradient(135deg, #7c3aed, #2563eb, #7c3aed);
+    background-size: 200% 200%;
+    color: #fff;
+    font-size: clamp(16px, 4vw, 20px);
+    font-weight: 700;
+    letter-spacing: 1px;
+    padding: 18px 44px;
+    border-radius: 12px;
+    border: none;
+    cursor: pointer;
+    box-shadow:
+      0 0 24px #7c3aed88,
+      0 0 60px #2563eb44,
+      0 8px 32px #0008;
+    animation: breathe 2s ease-in-out infinite, bg-pan 4s linear infinite, shake-btn 2s ease-in-out infinite;
+    transition: transform 0.15s, box-shadow 0.15s;
+    white-space: nowrap;
+  }
+  .cta-btn:hover {
+    transform: scale(1.07) !important;
+    box-shadow:
+      0 0 40px #a78bfacc,
+      0 0 80px #2563ebaa,
+      0 10px 40px #0009;
+    animation-play-state: paused;
+  }
+  @keyframes breathe {
+    0%,100% { box-shadow: 0 0 24px #7c3aed88, 0 0 60px #2563eb44, 0 8px 32px #0008; }
+    50% { box-shadow: 0 0 48px #a78bfacc, 0 0 100px #2563ebaa, 0 12px 40px #000a; }
+  }
+  @keyframes bg-pan {
+    0% { background-position: 0% 50%; }
+    100% { background-position: 200% 50%; }
+  }
+  @keyframes shake-btn {
+    0%,100% { transform: translateX(0); }
+    85% { transform: translateX(0); }
+    87% { transform: translateX(-4px); }
+    89% { transform: translateX(4px); }
+    91% { transform: translateX(-3px); }
+    93% { transform: translateX(3px); }
+    95% { transform: translateX(0); }
+  }
+
+  .cta-sub {
+    font-size: 11.5px;
+    color: #9090b0;
+    margin-top: 10px;
+    letter-spacing: 0.5px;
+  }
+
+  /* DIVIDER */
+  .glowing-divider {
+    width: 100%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, #7c3aed66, #2563eb66, transparent);
+    margin: 18px 0;
+  }
+
+  /* SECTION 2 */
+  .section-title {
+    font-size: clamp(14px, 3.5vw, 18px);
+    font-weight: 600;
+    text-align: center;
+    color: #e0e0ff;
+    margin-bottom: 14px;
+  }
+  .trust-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .trust-item {
+    background: #ffffff08;
+    border: 1px solid #7c3aed33;
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-size: 12.5px;
+    color: #c0c0e0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .trust-icon { font-size: 15px; }
+
+  .stats-row {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    margin-bottom: 20px;
+  }
+  .stat-card {
+    background: linear-gradient(135deg, #7c3aed22, #2563eb22);
+    border: 1px solid #7c3aed44;
+    border-radius: 12px;
+    padding: 14px 26px;
+    text-align: center;
+    flex: 1;
+    max-width: 160px;
+  }
+  .stat-num {
+    font-size: 26px;
+    font-weight: 700;
+    background: linear-gradient(135deg, #a78bfa, #60a5fa);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .stat-label { font-size: 11px; color: #9090b0; margin-top: 3px; }
+
+  /* URGENCY */
+  .urgency-box {
+    background: #ff440010;
+    border: 1px solid #ff440044;
+    border-radius: 10px;
+    padding: 13px 18px;
+    text-align: center;
+    font-size: 13px;
+    color: #ffaaaa;
+    margin-bottom: 20px;
+  }
+
+  /* TIMER */
+  .timer-section {
+    text-align: center;
+    margin-bottom: 24px;
+  }
+  .timer-label {
+    font-size: 12px;
+    color: #9090b0;
+    margin-bottom: 10px;
+    letter-spacing: 0.5px;
+  }
+  .timer-row {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .timer-block {
+    background: #ffffff08;
+    border: 1px solid #7c3aed33;
+    border-radius: 8px;
+    padding: 10px 14px;
+    min-width: 60px;
+    text-align: center;
+  }
+  .timer-num {
+    font-size: 24px;
+    font-weight: 700;
+    color: #a78bfa;
+    font-variant-numeric: tabular-nums;
+  }
+  .timer-unit { font-size: 10px; color: #7070a0; margin-top: 2px; }
+
+  /* STICKY CTA MOBILE */
+  .sticky-cta {
+    display: none;
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    z-index: 100;
+    padding: 12px 20px;
+    background: linear-gradient(to top, #000 80%, transparent);
+  }
+  .sticky-cta a {
+    display: block;
+    text-align: center;
+    text-decoration: none;
+    background: linear-gradient(135deg, #7c3aed, #2563eb);
+    color: #fff;
+    font-size: 16px;
+    font-weight: 700;
+    padding: 15px;
+    border-radius: 12px;
+    box-shadow: 0 0 30px #7c3aed88;
+    animation: breathe 2s ease-in-out infinite;
+  }
+
+  @media (max-width: 500px) {
+    .trust-grid { grid-template-columns: 1fr; }
+    .sticky-cta { display: block; }
+    .cta-btn { font-size: 15px; padding: 15px 28px; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="canvas-bg"></canvas>
+
+<div class="page-wrap">
+
+  <div class="header-bar">
+    <span class="logo-badge">SIGNAL INTELLIGENCE NETWORK</span>
+  </div>
+
+  <div class="live-ticker" id="ticker">
+    <span class="live-dot"></span>
+    <span id="ticker-text">Loading live activity...</span>
+  </div>
+
+  <div class="hero">
+    <div class="headline">SAHIL X PREDICTION</div>
+    <div class="subheadline">Recover All Your Losses &nbsp;|&nbsp; Get 95% Accurate Signals</div>
+
+    <div class="proof-list">
+      <div class="proof-item">13,000+ Members Already Joined</div>
+      <div class="proof-item">Live Predictions Running</div>
+      <div class="proof-item">High Accuracy Signals</div>
+    </div>
+  </div>
+
+  <div class="cta-zone">
+    <canvas class="orbit-ring" id="orbit-canvas" width="340" height="80"></canvas>
+    <a class="cta-btn" href="https://t.me/+uc7C0js8FF4zZDhl" target="_blank" rel="noopener">
+      🚀 JOIN TELEGRAM NOW
+    </a>
+    <div class="cta-sub">Free access · Instant join · No experience needed</div>
+  </div>
+
+  <div class="glowing-divider"></div>
+
+  <div class="section-title">Join 13,000+ Smart Traders Already Earning Daily 💰</div>
+
+  <div class="trust-grid">
+    <div class="trust-item"><span class="trust-icon">📈</span>Daily High Accuracy Signals</div>
+    <div class="trust-item"><span class="trust-icon">🔄</span>Loss Recovery Strategy</div>
+    <div class="trust-item"><span class="trust-icon">🌱</span>Beginner Friendly</div>
+    <div class="trust-item"><span class="trust-icon">⚡</span>No Experience Needed</div>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-num">95%</div>
+      <div class="stat-label">Win Rate</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">87%</div>
+      <div class="stat-label">Users in Profit</div>
+    </div>
+  </div>
+
+  <div class="glowing-divider"></div>
+
+  <div class="urgency-box">
+    ⚠️ Limited Access – High Demand, Entry May Close Anytime
+  </div>
+
+  <div class="timer-section">
+    <div class="timer-label">⏳ Offer Ending Soon – Join Before Time Runs Out</div>
+    <div class="timer-row">
+      <div class="timer-block">
+        <div class="timer-num" id="t-h">00</div>
+        <div class="timer-unit">HRS</div>
+      </div>
+      <div class="timer-block">
+        <div class="timer-num" id="t-m">00</div>
+        <div class="timer-unit">MIN</div>
+      </div>
+      <div class="timer-block">
+        <div class="timer-num" id="t-s">00</div>
+        <div class="timer-unit">SEC</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cta-zone" style="margin-bottom:0">
+    <a class="cta-btn" href="https://t.me/+uc7C0js8FF4zZDhl" target="_blank" rel="noopener">
+      🚀 JOIN TELEGRAM NOW
+    </a>
+  </div>
+
+</div>
+
+<div class="sticky-cta">
+  <a href="https://t.me/+uc7C0js8FF4zZDhl" target="_blank" rel="noopener">🚀 JOIN TELEGRAM NOW</a>
+</div>
+
+<script>
+// ─── PARTICLE BACKGROUND ───
+(function(){
+  const canvas = document.getElementById('canvas-bg');
+  const ctx = canvas.getContext('2d');
+  let W, H, particles = [];
+
+  function resize() {
+    W = canvas.width = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  for(let i = 0; i < 80; i++) {
+    particles.push({
+      x: Math.random() * window.innerWidth,
+      y: Math.random() * window.innerHeight,
+      r: Math.random() * 1.5 + 0.3,
+      vx: (Math.random() - 0.5) * 0.3,
+      vy: (Math.random() - 0.5) * 0.3,
+      opacity: Math.random() * 0.5 + 0.1,
+      color: Math.random() > 0.5 ? '#a78bfa' : '#60a5fa'
+    });
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    for(let p of particles) {
+      p.x += p.vx; p.y += p.vy;
+      if(p.x < 0) p.x = W; if(p.x > W) p.x = 0;
+      if(p.y < 0) p.y = H; if(p.y > H) p.y = 0;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = p.color;
+      ctx.globalAlpha = p.opacity;
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    // subtle grid lines
+    ctx.strokeStyle = '#7c3aed';
+    ctx.lineWidth = 0.15;
+    ctx.globalAlpha = 0.08;
+    const spacing = 60;
+    for(let x = 0; x < W; x += spacing) {
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+    }
+    for(let y = 0; y < H; y += spacing) {
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+// ─── ORBIT DOTS ───
+(function(){
+  const c = document.getElementById('orbit-canvas');
+  if(!c) return;
+  const ctx = c.getContext('2d');
+  const W = 340, H = 80;
+  const cx = W/2, cy = H/2;
+  const rx = 165, ry = 38;
+  const dots = [0, 0.25, 0.5, 0.75].map(t => ({t}));
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    const time = Date.now() / 1000;
+    for(let d of dots) {
+      const angle = (d.t + time * 0.5) * Math.PI * 2;
+      const x = cx + Math.cos(angle) * rx;
+      const y = cy + Math.sin(angle) * ry;
+      ctx.beginPath();
+      ctx.arc(x, y, 4, 0, Math.PI*2);
+      ctx.fillStyle = '#a78bfa';
+      ctx.shadowBlur = 14;
+      ctx.shadowColor = '#7c3aed';
+      ctx.fill();
+      ctx.shadowBlur = 0;
+    }
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+// ─── TICKER ───
+(function(){
+  const msgs = [
+    '🔥 32 users joined in the last 5 minutes',
+    '✅ Ankit just joined the channel',
+    '💰 Neha just profited ₹2,300',
+    '📡 Live prediction signal just posted',
+    '🔥 17 users joined in the last 2 minutes',
+    '✅ Ravi just made ₹1,800 profit'
+  ];
+  let i = 0;
+  const el = document.getElementById('ticker-text');
+  el.style.transition = 'opacity 0.4s';
+  function next() {
+    el.style.opacity = 0;
+    setTimeout(() => {
+      el.textContent = msgs[i++ % msgs.length];
+      el.style.opacity = 1;
+    }, 400);
+  }
+  next();
+  setInterval(next, 3500);
+})();
+
+// ─── COUNTDOWN TIMER (24h reset) ───
+(function(){
+  function getTarget() {
+    const now = new Date();
+    const midnight = new Date(now);
+    midnight.setHours(24, 0, 0, 0);
+    return midnight.getTime();
+  }
+  function pad(n) { return String(n).padStart(2, '0'); }
+  function tick() {
+    const diff = getTarget() - Date.now();
+    const h = Math.floor(diff / 3600000);
+    const m = Math.floor((diff % 3600000) / 60000);
+    const s = Math.floor((diff % 60000) / 1000);
+    document.getElementById('t-h').textContent = pad(h);
+    document.getElementById('t-m').textContent = pad(m);
+    document.getElementById('t-s').textContent = pad(s);
+  }
+  tick();
+  setInterval(tick, 1000);
+})();
+</script>
+</body>
+</html>
